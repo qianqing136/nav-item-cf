@@ -37,6 +37,10 @@
             </svg>
           </button>
         </div>
+        <!-- 新增：小巧的一键打开当前栏目按钮 -->
+        <button v-if="filteredCards.length" @click="openAllCards" class="open-all-btn" title="一键打开当前栏目全部网址">
+          🚀 一键打开本栏 ({{ filteredCards.length }})
+        </button>
       </div>
     </div>
     
@@ -158,15 +162,8 @@ try {
   }
 } catch (_e) {}
 
-/**
- * 根据屏幕宽度判断是否为移动端
- * @returns {boolean}
- */
 const isMobile = () => window.innerWidth <= 768;
 
-/**
- * 动态背景图样式
- */
 const bgStyle = computed(() => {
   if (!bgUrl.value) return {};
   return { backgroundImage: `url('${bgUrl.value}')` };
@@ -223,10 +220,18 @@ const filteredCards = computed(() => {
   );
 });
 
+// 新增：一键打开当前栏目的全部卡片
+function openAllCards() {
+  filteredCards.value.forEach(card => {
+    if (card.url) {
+      window.open(card.url, '_blank');
+    }
+  });
+}
+
 onMounted(async () => {
   window.addEventListener('keydown', handleGlobalKeyDown);
 
-  // NOTE: 使用 Promise.allSettled 并行加载所有首屏数据，大幅减少白屏等待时间
   const [settingsResult, menusResult, adsResult, friendsResult] = await Promise.allSettled([
     fetch('/api/settings').then(r => r.json()),
     getMenus(),
@@ -278,11 +283,9 @@ onUnmounted(() => {
 
 async function selectMenu(menu, parentMenu = null) {
   if (parentMenu) {
-    // 选择的是子菜单
     activeMenu.value = parentMenu;
     activeSubMenu.value = menu;
   } else {
-    // 选择的是主菜单
     activeMenu.value = menu;
     activeSubMenu.value = null;
   }
@@ -334,8 +337,6 @@ function handleLogoError(event) {
   left: 0;
   width: 100vw;
   z-index: 100;
-  /* background: rgba(0,0,0,0.6); /* 可根据需要调整 */
-  /* backdrop-filter: blur(8px);  /*  毛玻璃效果 */
 }
 
 .search-engine-select {
@@ -372,6 +373,26 @@ function handleLogoError(event) {
   max-width: 480px;
   width: 92%;
   position: relative;
+}
+
+/* 新增：一键打开小按钮样式 */
+.open-all-btn {
+  margin-top: 0.7rem;
+  padding: 5px 14px;
+  font-size: 0.8rem;
+  color: #ffffff;
+  background: rgba(57, 157, 255, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+.open-all-btn:hover {
+  background: rgba(57, 157, 255, 0.6);
+}
+.open-all-btn:active {
+  transform: scale(0.96);
 }
 
 .search-input {
@@ -420,7 +441,6 @@ function handleLogoError(event) {
 
 .home-container {
   min-height: 95vh;
-  /* NOTE: 不设默认 background-image，由 JS 同步从 localStorage 初始化，避免闪烁 */
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -552,7 +572,6 @@ function handleLogoError(event) {
   transform: translateY(-1px);
 }
 
-/* 弹窗样式 */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -814,4 +833,4 @@ function handleLogoError(event) {
     gap: 20px;
   }
 }
-</style> 
+</style>
