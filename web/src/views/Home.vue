@@ -220,13 +220,14 @@ const filteredCards = computed(() => {
   );
 });
 
-// 一键打开当前栏目的全部卡片
+// 一键打开当前栏目的全部卡片（最后一个直接在当前页跳转，不留多余导航页）
 function openAllCards() {
-  filteredCards.value.forEach(card => {
-    if (card.url) {
-      window.open(card.url, '_blank');
-    }
+  const urls = filteredCards.value.map(c => c.url).filter(Boolean);
+  if (!urls.length) return;
+  urls.slice(0, -1).forEach(url => {
+    window.open(url, '_blank');
   });
+  window.location.href = urls[urls.length - 1];
 }
 
 onMounted(async () => {
