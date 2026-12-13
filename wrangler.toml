@@ -1,0 +1,8 @@
+name = "nav-item-cf"
+compatibility_date = "2026-12-13"
+pages_build_output_dir = "web/dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nav-item-db"
+database_id = "751423fe-d2c0-46d7-85b3-e54204dbf240"
