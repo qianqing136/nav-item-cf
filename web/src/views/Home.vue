@@ -37,7 +37,7 @@
             </svg>
           </button>
         </div>
-        <!-- 新增：小巧的一键打开当前栏目按钮 -->
+        <!-- 一键打开当前栏目按钮 -->
         <button v-if="filteredCards.length" @click="openAllCards" class="open-all-btn" title="一键打开当前栏目全部网址">
           🚀 一键打开本栏 ({{ filteredCards.length }})
         </button>
@@ -148,7 +148,7 @@ function handleGlobalKeyDown(e) {
   }
 }
 
-// NOTE: 同步从 localStorage 读取缓存的背景图，避免页面加载时闪烁默认壁纸
+// 同步从 localStorage 读取缓存的背景图，避免页面加载时闪烁默认壁纸
 try {
   const cached = localStorage.getItem('siteSettings');
   if (cached) {
@@ -220,7 +220,7 @@ const filteredCards = computed(() => {
   );
 });
 
-// 新增：一键打开当前栏目的全部卡片
+// 一键打开当前栏目的全部卡片
 function openAllCards() {
   filteredCards.value.forEach(card => {
     if (card.url) {
@@ -262,8 +262,17 @@ onMounted(async () => {
   if (menusResult.status === 'fulfilled') {
     menus.value = menusResult.value.data;
     if (menus.value.length) {
-      activeMenu.value = menus.value[0];
-      loadCards();
+      // 支持通过网址参数 ?menu=栏目名 直达，以及 &open=1 自动一键全开
+      const params = new URLSearchParams(window.location.search);
+      const targetMenu = params.get('menu');
+      const matched = targetMenu
+        ? menus.value.find(m => m.name === targetMenu || String(m.id) === targetMenu)
+        : null;
+      activeMenu.value = matched || menus.value[0];
+      await loadCards();
+      if (params.get('open') === '1') {
+        openAllCards();
+      }
     }
   }
 
@@ -375,7 +384,6 @@ function handleLogoError(event) {
   position: relative;
 }
 
-/* 新增：一键打开小按钮样式 */
 .open-all-btn {
   margin-top: 0.7rem;
   padding: 5px 14px;
