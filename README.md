@@ -191,7 +191,7 @@ npm run deploy                                # 构建并上传部署
                   ├── ThemeManage.vue        # 主题与外观设置
                   ├── BackupManage.vue       # 数据备份 / 迁移页面
                   └── admin-dark-theme.css   # 深色模式样式
-```
+``` 
 
 ## 📄 许可证
 MIT，详见 [LICENSE](LICENSE)。
